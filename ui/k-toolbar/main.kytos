@@ -321,20 +321,19 @@ export default {
     }
   },
   methods: {
-    /**
-    * Update dpid values on event onblur triggered in dpids fields.
-    * It split the value selected from autocomplete list.
-    * It is expected the value as "NAME - DPID".
-    **/
+    selectEndpoint(side) {
+      // Only the final separator precedes the ID. Names can contain spaces.
+      const candidate = this[`endpoint_${side}`];
+      const separator = candidate.lastIndexOf(" - ");
+      if (separator < 0) return;
+      this[`endpoint_name_${side}`] = candidate.slice(0, separator).replace(" - ", ": ");
+      this[`endpoint_${side}`] = candidate.slice(separator + 3);
+    },
     onsubmit_dpid_a() {
-      let splitted_dpid_a = this.endpoint_a.split(' ');
-      this.endpoint_name_a = splitted_dpid_a[0] + ": " + splitted_dpid_a[2];
-      this.endpoint_a = splitted_dpid_a[4];
+      this.selectEndpoint("a");
     },
     onsubmit_dpid_z() {
-      let splitted_dpid_z = this.endpoint_z.split(' ');
-      this.endpoint_name_z = splitted_dpid_z[0] + ": " + splitted_dpid_z[2];
-      this.endpoint_z = splitted_dpid_z[4];
+      this.selectEndpoint("z");
     },
     set_metrics: function (val, constraint) {
       try { this.form_constraints[constraint].metrics.not_ownership = JSON.parse(val) }
@@ -595,7 +594,10 @@ export default {
                             switchIdentifier = value.metadata.node_name;
                           }
                           Object.entries(value.interfaces).forEach(([key, value], index) => {
-                            let item = switchIdentifier + " - " + value.name + " - " + value.id;
+                            const portName = value.metadata?.port_name;
+                            const label = portName && portName !== value.name
+                              ? `${value.name} (${portName})` : value.name;
+                            const item = `${switchIdentifier} - ${label} - ${value.id}`;
                             dpids.push(item);
                           });
                         });

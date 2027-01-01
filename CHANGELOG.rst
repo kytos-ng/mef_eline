@@ -8,6 +8,7 @@ All notable changes to the MEF_ELine NApp will be documented in this file.
 
 Added
 =====
+- UNI autocomplete now includes interface ``port_name`` metadata when creating and editing circuits.
 - Added new EVC field called ``last_deployed_at`` to help identify if EVC was ever deployed and install flows.
 - Added new EVC field called ``last_removed_at`` to help identify if EVC did ever remove flows.
 - Implemented EP041 fast convergence for static EVCs
